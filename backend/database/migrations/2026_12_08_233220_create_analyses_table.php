@@ -20,6 +20,7 @@ return new class extends Migration
             $table->json('recommendations');
             $table->json('llm_meta')->nullable();
             $table->timestamps();
+            $table->index(['plant_id', 'created_at']);
         });
     }
 
