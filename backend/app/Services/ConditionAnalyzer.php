@@ -7,32 +7,24 @@ use App\Data\EnvironmentConditions;
 use App\Data\Violation;
 use App\Enums\Direction;
 use App\Enums\Luminosity;
+use App\Enums\Parameter;
 use App\Enums\Severity;
 use App\Models\Plant;
 
 class ConditionAnalyzer
 {
-    /**
-     * Desvio a partir do qual a violação vira MEDIUM ou HIGH.
-     * Abaixo de "medium" é LOW. Temperatura em °C, umidade em pontos percentuais.
-     */
-    private const THRESHOLDS = [
-        'temperature' => ['medium' => 2.0, 'high' => 4.0],
-        'humidity' => ['medium' => 10.0, 'high' => 20.0],
-    ];
-
     public function analyze(Plant $plant, EnvironmentConditions $conditions): AnalysisResult
     {
         $violations = array_filter([
-            $this->checkRange('temperature', $conditions->temperature, $plant->temperature_min, $plant->temperature_max),
-            $this->checkRange('humidity', $conditions->humidity, $plant->humidity_min, $plant->humidity_max),
+            $this->checkRange(Parameter::TEMPERATURE, $conditions->temperature, $plant->temperature_min, $plant->temperature_max),
+            $this->checkRange(Parameter::HUMIDITY, $conditions->humidity, $plant->humidity_min, $plant->humidity_max),
             $this->checkLuminosity($conditions->luminosity, $plant->luminosity),
         ]);
 
         return new AnalysisResult(array_values($violations));
     }
 
-    private function checkRange(string $parameter, float $actual, float $min, float $max): ?Violation
+    private function checkRange(Parameter $parameter, float $actual, float $min, float $max): ?Violation
     {
         if ($actual >= $min && $actual <= $max) {
             return null;
@@ -52,13 +44,16 @@ class ConditionAnalyzer
         );
     }
 
-    private function rangeSeverity(string $parameter, float $deviation): Severity
+    private function rangeSeverity(Parameter $parameter, float $deviation): Severity
     {
-        $limits = self::THRESHOLDS[$parameter];
+        [$medium, $high] = match ($parameter) {
+            Parameter::TEMPERATURE => [2.0, 4.0],
+            Parameter::HUMIDITY => [10.0, 20.0],
+        };
 
         return match (true) {
-            $deviation >= $limits['high'] => Severity::HIGH,
-            $deviation >= $limits['medium'] => Severity::MEDIUM,
+            $deviation >= $high => Severity::HIGH,
+            $deviation >= $medium => Severity::MEDIUM,
             default => Severity::LOW,
         };
     }
@@ -72,7 +67,7 @@ class ConditionAnalyzer
         $levels = $actual->level() - $expected->level();
 
         return new Violation(
-            parameter: 'luminosity',
+            parameter: Parameter::LUMINOSITY,
             actual: $actual->value,
             direction: $levels > 0 ? Direction::ABOVE : Direction::BELOW,
             deviation: abs($levels),

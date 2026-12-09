@@ -3,12 +3,13 @@
 namespace App\Data;
 
 use App\Enums\Direction;
+use App\Enums\Parameter;
 use App\Enums\Severity;
 
 final readonly class Violation
 {
     public function __construct(
-        public string $parameter,
+        public Parameter $parameter,
         public float|string $actual,
         public Direction $direction,
         public float $deviation,
@@ -21,7 +22,7 @@ final readonly class Violation
     public function toArray(): array
     {
         return array_filter([
-            'parameter' => $this->parameter,
+            'parameter' => $this->parameter->value,
             'expectedMin' => $this->expectedMin,
             'expectedMax' => $this->expectedMax,
             'expected' => $this->expected,

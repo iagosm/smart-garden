@@ -7,6 +7,7 @@ use App\Data\EnvironmentConditions;
 use App\Enums\ConditionStatus;
 use App\Enums\Direction;
 use App\Enums\Luminosity;
+use App\Enums\Parameter;
 use App\Enums\Severity;
 use App\Models\Plant;
 use App\Services\ConditionAnalyzer;
@@ -38,17 +39,17 @@ class ConditionAnalyzerTest extends TestCase
 
         [$temperature, $humidity, $luminosity] = $result->violations;
 
-        $this->assertSame('temperature', $temperature->parameter);
+        $this->assertSame(Parameter::TEMPERATURE, $temperature->parameter);
         $this->assertSame(Direction::ABOVE, $temperature->direction);
         $this->assertSame(4.0, $temperature->deviation);
         $this->assertSame(Severity::HIGH, $temperature->severity);
 
-        $this->assertSame('humidity', $humidity->parameter);
+        $this->assertSame(Parameter::HUMIDITY, $humidity->parameter);
         $this->assertSame(Direction::BELOW, $humidity->direction);
         $this->assertSame(15.0, $humidity->deviation);
         $this->assertSame(Severity::MEDIUM, $humidity->severity);
 
-        $this->assertSame('luminosity', $luminosity->parameter);
+        $this->assertSame(Parameter::LUMINOSITY, $luminosity->parameter);
         $this->assertSame(Direction::ABOVE, $luminosity->direction);
         $this->assertSame(Severity::MEDIUM, $luminosity->severity);
     }
@@ -59,6 +60,24 @@ class ConditionAnalyzerTest extends TestCase
 
         $this->assertSame(Direction::BELOW, $violation->direction);
         $this->assertSame(3.0, $violation->deviation);
+    }
+
+    public function test_humidity_above_maximum_points_up(): void
+    {
+        $violation = $this->analyze(22, 90, Luminosity::INDIRECT)->violations[0];
+
+        $this->assertSame(Parameter::HUMIDITY, $violation->parameter);
+        $this->assertSame(Direction::ABOVE, $violation->direction);
+        $this->assertSame(10.0, $violation->deviation);
+    }
+
+    public function test_less_light_than_needed_points_down(): void
+    {
+        $violation = $this->analyze(22, 65, Luminosity::LOW)->violations[0];
+
+        $this->assertSame(Parameter::LUMINOSITY, $violation->parameter);
+        $this->assertSame(Direction::BELOW, $violation->direction);
+        $this->assertSame(Severity::MEDIUM, $violation->severity);
     }
 
     #[DataProvider('temperatureSeverities')]
