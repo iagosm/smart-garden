@@ -37,4 +37,19 @@ class Plant extends Model
     {
         return $this->hasMany(Analysis::class);
     }
+
+    public static function attributesFromPayload(array $payload): array
+    {
+        $parameters = $payload['parameters'];
+
+        return [
+            'name' => $payload['name'],
+            'species' => $payload['species'],
+            'temperature_min' => $parameters['temperature']['min'],
+            'temperature_max' => $parameters['temperature']['max'],
+            'humidity_min' => $parameters['humidity']['min'],
+            'humidity_max' => $parameters['humidity']['max'],
+            'luminosity' => $parameters['luminosity'],
+        ];
+    }
 }
