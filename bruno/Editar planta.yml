@@ -1,0 +1,28 @@
+info:
+  name: Editar planta
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/plants/1"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Samambaia da sala",
+        "species": "Nephrolepis exaltata",
+        "parameters": {
+          "temperature": { "min": 18, "max": 28 },
+          "humidity": { "min": 55, "max": 80 },
+          "luminosity": "INDIRECT"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,28 @@
+info:
+  name: Cadastrar planta - valores inválidos
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/plants"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Planta inválida",
+        "species": "Teste",
+        "parameters": {
+          "temperature": { "min": 30, "max": 20 },
+          "humidity": { "min": 50, "max": 150 },
+          "luminosity": "MUITA_LUZ"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

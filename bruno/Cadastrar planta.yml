@@ -1,0 +1,28 @@
+info:
+  name: Cadastrar planta
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/plants"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Costela-de-adão",
+        "species": "Monstera deliciosa",
+        "parameters": {
+          "temperature": { "min": 20, "max": 30 },
+          "humidity": { "min": 60, "max": 80 },
+          "luminosity": "INDIRECT"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
