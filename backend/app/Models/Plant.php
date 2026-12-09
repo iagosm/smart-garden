@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Luminosity;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+
+class Plant extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'name',
+        'species',
+        'temperature_min',
+        'temperature_max',
+        'humidity_min',
+        'humidity_max',
+        'luminosity',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'temperature_min' => 'float',
+            'temperature_max' => 'float',
+            'humidity_min' => 'float',
+            'humidity_max' => 'float',
+            'luminosity' => Luminosity::class,
+        ];
+    }
+
+    public function analyses(): HasMany
+    {
+        return $this->hasMany(Analysis::class);
+    }
+}
