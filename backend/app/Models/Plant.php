@@ -41,7 +41,6 @@ class Plant extends Model
     public static function attributesFromPayload(array $payload): array
     {
         $parameters = $payload['parameters'];
-
         return [
             'name' => $payload['name'],
             'species' => $payload['species'],
@@ -50,6 +49,19 @@ class Plant extends Model
             'humidity_min' => $parameters['humidity']['min'],
             'humidity_max' => $parameters['humidity']['max'],
             'luminosity' => $parameters['luminosity'],
+        ];
+    }
+
+    public function toSnapshot(): array
+    {
+        return [
+            'name' => $this->name,
+            'species' => $this->species,
+            'parameters' => [
+                'temperature' => ['min' => $this->temperature_min, 'max' => $this->temperature_max],
+                'humidity' => ['min' => $this->humidity_min, 'max' => $this->humidity_max],
+                'luminosity' => $this->luminosity->value,
+            ],
         ];
     }
 }
