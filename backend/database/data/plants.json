@@ -1,0 +1,47 @@
+[
+    {
+        "name": "Samambaia",
+        "species": "Nephrolepis exaltata",
+        "parameters": {
+            "temperature": { "min": 18, "max": 28 },
+            "humidity": { "min": 50, "max": 80 },
+            "luminosity": "INDIRECT"
+        }
+    },
+    {
+        "name": "Jiboia",
+        "species": "Epipremnum aureum",
+        "parameters": {
+            "temperature": { "min": 18, "max": 30 },
+            "humidity": { "min": 60, "max": 80 },
+            "luminosity": "INDIRECT"
+        }
+    },
+    {
+        "name": "Cacto",
+        "species": "Cereus jamacaru",
+        "parameters": {
+            "temperature": { "min": 20, "max": 35 },
+            "humidity": { "min": 10, "max": 40 },
+            "luminosity": "DIRECT"
+        }
+    },
+    {
+        "name": "Espada-de-são-jorge",
+        "species": "Sansevieria trifasciata",
+        "parameters": {
+            "temperature": { "min": 15, "max": 32 },
+            "humidity": { "min": 30, "max": 60 },
+            "luminosity": "INDIRECT"
+        }
+    },
+    {
+        "name": "Calathea",
+        "species": "Calathea orbifolia",
+        "parameters": {
+            "temperature": { "min": 18, "max": 26 },
+            "humidity": { "min": 60, "max": 90 },
+            "luminosity": "LOW"
+        }
+    }
+]
