@@ -13,6 +13,9 @@ if [ -z "$APP_KEY" ]; then
     fi
 fi
 
+# As variáveis vêm do Docker; o arquivo vazio só evita aviso do "artisan test".
+touch .env
+
 mkdir -p "$(dirname "$DB_DATABASE")"
 touch "$DB_DATABASE"
 
