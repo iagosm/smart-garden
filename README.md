@@ -57,15 +57,23 @@ Aplicação full stack que cadastra plantas, analisa as condições do ambiente 
 
 ## Como rodar
 
+```bash
+git clone https://github.com/iagosm/smart-garden.git
+cd smart-garden
+```
+
 ### Opção 1: Docker (recomendado)
 
-Requisito: [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e aberto.
+Requisito: [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e aberto. Não precisa de PHP nem de Node na máquina.
 
 ```bash
 docker compose up -d --build
 ```
 
-Abra **http://localhost:8080**. O banco é criado sozinho, já com as 5 plantas de exemplo.
+O primeiro build leva alguns minutos. Depois, abra:
+
+- **http://localhost:8080**: a aplicação. O banco é criado sozinho, já com as 5 plantas de exemplo.
+- **http://localhost:8080/docs/api**: a documentação da API.
 
 **Para ligar a IA**, crie o `backend/.env` a partir do exemplo, preencha as variáveis `LLM_*` ([veja abaixo](#variáveis-de-ambiente)) e suba de novo:
 
@@ -139,7 +147,7 @@ Provedores, só trocando o `.env`:
 
 | Camada | Comando | O que cobre |
 |---|---|---|
-| Backend: 67 testes (PHPUnit) | `php artisan test` (na pasta `backend`) | o que roda no servidor: regras e severidade, cliente da IA, validação da resposta da IA, fallback, tokens, cache, limites de requisição, API e documentação |
+| Backend: 67 testes (PHPUnit) | `php artisan test` (na pasta `backend`) ou, sem PHP na máquina, `docker compose exec backend php artisan test` | o que roda no servidor: regras e severidade, cliente da IA, validação da resposta da IA, fallback, tokens, cache, limites de requisição, API e documentação |
 | Front: 20 testes (Vitest) | `npm test` (na pasta `frontend`) | as regras de validação dos formulários, sem abrir navegador |
 | E2E: 26 testes (Playwright) | `npm run test:e2e` (na pasta `frontend`) | a aplicação inteira no ar: as 3 telas usadas num navegador de verdade e todas as rotas da API |
 
@@ -153,10 +161,11 @@ Os testes que o case pede, e onde estão:
 | Respostas inválidas da IA | `LlmResponseValidatorTest` (14 casos: JSON quebrado, campos faltando, ação contraditória, parâmetro inventado...), `AnalysisServiceTest` |
 | Falhas na integração com a IA | `LlmClientTest` (timeout, erro 5xx, retry), `AnalysisServiceTest` (cada caminho de fallback) |
 
-**Rodando o E2E:** o E2E usa a aplicação já no ar (por padrão, o Docker em `:8080`). Na primeira vez, baixe o navegador:
+**Rodando o E2E:** o E2E usa a aplicação já no ar (por padrão, o Docker em `:8080`) e precisa do Node na máquina. Na primeira vez, instale as dependências e o navegador:
 
 ```bash
 cd frontend
+npm install
 npx playwright install chromium
 npm run test:e2e        # sem abrir o navegador
 npm run test:e2e:ver    # abre o navegador e mostra cada ação
