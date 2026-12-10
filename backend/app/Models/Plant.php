@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-
 class Plant extends Model
 {
     use HasFactory;
@@ -41,6 +40,7 @@ class Plant extends Model
     public static function attributesFromPayload(array $payload): array
     {
         $parameters = $payload['parameters'];
+
         return [
             'name' => $payload['name'],
             'species' => $payload['species'],

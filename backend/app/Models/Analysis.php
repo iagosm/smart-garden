@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\ConditionStatus;
+use App\Enums\ProcessingStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,6 +29,8 @@ class Analysis extends Model
             'violations' => 'array',
             'recommendations' => 'array',
             'llm_meta' => 'array',
+            'status' => ConditionStatus::class,
+            'processing_status' => ProcessingStatus::class,
         ];
     }
 
