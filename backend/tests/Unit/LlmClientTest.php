@@ -43,6 +43,30 @@ class LlmClientTest extends TestCase
             && $request['model'] === 'test-model');
     }
 
+    public function test_it_reads_the_token_usage_reported_by_the_provider(): void
+    {
+        Http::fake(['*' => Http::response([
+            'model' => 'test-model',
+            'choices' => [['message' => ['content' => '{}']]],
+            'usage' => ['prompt_tokens' => 600, 'completion_tokens' => 212, 'total_tokens' => 812],
+        ])]);
+
+        $response = app(LlmClient::class)->chat('system', 'user');
+
+        $this->assertSame(['prompt' => 600, 'completion' => 212, 'total' => 812], $response->tokens);
+        $this->assertSame(812, $response->totalTokens());
+    }
+
+    public function test_token_usage_is_null_when_the_provider_does_not_report_it(): void
+    {
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => '{}']]]])]);
+
+        $response = app(LlmClient::class)->chat('system', 'user');
+
+        $this->assertNull($response->tokens);
+        $this->assertSame(0, $response->totalTokens());
+    }
+
     public function test_server_errors_are_retried_once_before_giving_up(): void
     {
         Http::fake(['*' => Http::response(null, 503)]);

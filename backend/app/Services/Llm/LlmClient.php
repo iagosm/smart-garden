@@ -52,6 +52,21 @@ class LlmClient
             content: (string) $response->json('choices.0.message.content'),
             model: $response->json('model') ?? config('services.llm.model'),
             latencyMs: (int) ((hrtime(true) - $startedAt) / 1_000_000),
+            tokens: $this->tokens($response->json('usage')),
         );
+    }
+
+    // Consumo informado pelo provedor no padrão da OpenAI (campo "usage").
+    private function tokens(mixed $usage): ?array
+    {
+        if (! is_array($usage) || ! isset($usage['total_tokens'])) {
+            return null;
+        }
+
+        return [
+            'prompt' => (int) ($usage['prompt_tokens'] ?? 0),
+            'completion' => (int) ($usage['completion_tokens'] ?? 0),
+            'total' => (int) $usage['total_tokens'],
+        ];
     }
 }

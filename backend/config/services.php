@@ -41,6 +41,12 @@ return [
         'model' => env('LLM_MODEL'),
         'timeout' => (int) env('LLM_TIMEOUT', 15),
         'temperature' => env('LLM_TEMPERATURE'),
+        // Chamadas à IA por minuto, somando todos os usuários (protege a cota). 0 = sem limite.
+        'max_calls_per_minute' => (int) env('LLM_MAX_CALLS_PER_MINUTE', 10),
+        // Tokens por dia, somando todas as chamadas. 0 = sem limite.
+        'max_tokens_per_day' => (int) env('LLM_MAX_TOKENS_PER_DAY', 200000),
+        // Minutos que uma resposta válida fica guardada para análises idênticas. 0 = sem cache.
+        'cache_ttl' => (int) env('LLM_CACHE_TTL', 60),
     ],
 
 ];
