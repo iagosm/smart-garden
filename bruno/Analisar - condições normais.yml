@@ -1,0 +1,27 @@
+info:
+  name: Analisar - condições normais
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/analyses"
+  body:
+    type: json
+    data: |-
+      {
+        "plantId": 1,
+        "environment": {
+          "temperature": 22,
+          "humidity": 65,
+          "luminosity": "INDIRECT"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

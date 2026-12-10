@@ -1,0 +1,27 @@
+info:
+  name: Analisar - planta inexistente
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{baseUrl}}/analyses"
+  body:
+    type: json
+    data: |-
+      {
+        "plantId": 9999,
+        "environment": {
+          "temperature": 22,
+          "humidity": 65,
+          "luminosity": "INDIRECT"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

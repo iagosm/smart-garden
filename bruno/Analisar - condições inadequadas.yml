@@ -1,0 +1,27 @@
+info:
+  name: Analisar - condições inadequadas
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/analyses"
+  body:
+    type: json
+    data: |-
+      {
+        "plantId": 1,
+        "environment": {
+          "temperature": 32,
+          "humidity": 35,
+          "luminosity": "DIRECT"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
