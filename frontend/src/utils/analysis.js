@@ -17,6 +17,11 @@ const processingStatuses = {
     severity: 'warn',
     explanation: 'A resposta da IA não passou na validação do backend e foi descartada. Usamos as recomendações padrão do sistema.',
   },
+  FALLBACK_LLM_RATE_LIMITED: {
+    label: 'Fallback · limite da IA',
+    severity: 'warn',
+    explanation: 'O limite de uso da IA foi atingido (chamadas por minuto ou tokens por dia). Para proteger a cota, usamos as recomendações padrão.',
+  },
   FALLBACK_LLM_DISABLED: {
     label: 'Fallback · IA desativada',
     severity: 'warn',

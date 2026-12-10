@@ -47,13 +47,15 @@ const sourceLine = computed(() => {
     return 'Recomendações padrão do sistema'
   }
 
-  const { model, promptVersion, latencyMs } = props.analysis.llm ?? {}
+  const { model, promptVersion, latencyMs, tokens, cached } = props.analysis.llm ?? {}
 
   return [
     'Gerada por IA',
     model,
     promptVersion && `prompt ${promptVersion}`,
+    cached && 'reaproveitada do cache',
     latencyMs && `${formatNumber(latencyMs / 1000)} s`,
+    tokens?.total && `${formatNumber(tokens.total)} tokens`,
   ]
     .filter(Boolean)
     .join(' · ')
