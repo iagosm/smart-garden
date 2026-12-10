@@ -117,6 +117,7 @@ p {
 }
 
 .table-card {
+  position: relative; /* mantém elementos absolutos (ex.: .sr-only) dentro da rolagem */
   overflow-x: auto;
 }
 
@@ -189,4 +190,14 @@ p {
 
 .table tbody tr:hover > * {
   background: #f6f8f5;
+}
+
+/* Campo com erro continua vermelho quando recebe o foco (o tema pinta a borda de verde). */
+.p-inputtext.p-invalid:enabled:focus,
+.p-inputnumber.p-invalid .p-inputtext:enabled:focus {
+  border-color: var(--p-inputtext-invalid-border-color);
+}
+
+.p-select.p-invalid:not(.p-disabled).p-focus {
+  border-color: var(--p-select-invalid-border-color);
 }

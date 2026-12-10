@@ -10,6 +10,8 @@ import { useToast } from 'primevue/usetoast'
 import { createPlant, updatePlant } from '@/api/plants'
 import { errorMessage, validationErrors } from '@/api/http'
 import { luminosityOptions } from '@/utils/format'
+import { focusFirstInvalid } from '@/utils/focus'
+import { hasErrors, validatePlant } from '@/utils/validation'
 
 const visible = defineModel('visible', { type: Boolean, default: false })
 const props = defineProps({
@@ -22,6 +24,8 @@ const toast = useToast()
 const form = reactive({})
 const errors = ref({})
 const saving = ref(false)
+const submitted = ref(false)
+const formRef = ref(null)
 
 const isEditing = computed(() => props.plant !== null)
 const title = computed(() => (isEditing.value ? 'Editar planta' : 'Nova planta'))
@@ -53,6 +57,12 @@ function fillForm() {
     luminosity: parameters?.luminosity ?? 'INDIRECT',
   })
   errors.value = {}
+  submitted.value = false
+}
+
+function validate() {
+  errors.value = validatePlant(form)
+  return !hasErrors(errors.value)
 }
 
 function toPayload() {
@@ -68,8 +78,14 @@ function toPayload() {
 }
 
 async function submit() {
+  submitted.value = true
+
+  if (!validate()) {
+    focusFirstInvalid(formRef.value)
+    return
+  }
+
   saving.value = true
-  errors.value = {}
 
   try {
     const saved = isEditing.value
@@ -83,6 +99,7 @@ async function submit() {
 
     if (fieldErrors) {
       errors.value = fieldErrors
+      focusFirstInvalid(formRef.value)
     } else {
       toast.add({ severity: 'error', summary: 'Erro ao salvar', detail: errorMessage(error), life: 5000 })
     }
@@ -90,6 +107,9 @@ async function submit() {
     saving.value = false
   }
 }
+
+// Depois da primeira tentativa, o erro some assim que o campo é corrigido.
+watch(form, () => submitted.value && validate())
 
 watch(visible, (isOpen) => isOpen && fillForm(), { immediate: true })
 </script>
@@ -105,7 +125,7 @@ watch(visible, (isOpen) => isOpen && fillForm(), { immediate: true })
   >
     <p class="muted hint">Faixas usadas pelo motor de regras na análise.</p>
 
-    <form id="plant-form" class="form" novalidate @submit.prevent="submit">
+    <form id="plant-form" ref="formRef" class="form" novalidate @submit.prevent="submit">
       <div class="field">
         <label for="plant-name">Nome</label>
         <InputText id="plant-name" v-model="form.name" :invalid="!!errorFor('name')" autofocus fluid />

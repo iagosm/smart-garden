@@ -1,10 +1,10 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
-import ProgressSpinner from 'primevue/progressspinner'
+import ProgressBar from 'primevue/progressbar'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
@@ -14,6 +14,8 @@ import { createAnalysis } from '@/api/analyses'
 import { listPlants } from '@/api/plants'
 import { errorMessage, validationErrors } from '@/api/http'
 import { formatIdealRange, luminosityOptions } from '@/utils/format'
+import { focusFirstInvalid } from '@/utils/focus'
+import { hasErrors, validateAnalysis } from '@/utils/validation'
 
 const route = useRoute()
 
@@ -29,6 +31,8 @@ const form = reactive({
 })
 const errors = ref({})
 const submitting = ref(false)
+const submitted = ref(false)
+const formRef = ref(null)
 const submitError = ref(null)
 const result = ref(null)
 
@@ -66,10 +70,21 @@ async function loadPlants() {
   }
 }
 
+function validate() {
+  errors.value = validateAnalysis(form)
+  return !hasErrors(errors.value)
+}
+
 async function analyze() {
+  submitted.value = true
+
+  if (!validate()) {
+    focusFirstInvalid(formRef.value)
+    return
+  }
+
   submitting.value = true
   submitError.value = null
-  errors.value = {}
 
   try {
     result.value = await createAnalysis({
@@ -85,6 +100,7 @@ async function analyze() {
 
     if (fieldErrors) {
       errors.value = fieldErrors
+      focusFirstInvalid(formRef.value)
     } else {
       submitError.value = errorMessage(error, 'Não foi possível concluir a análise.')
     }
@@ -92,6 +108,9 @@ async function analyze() {
     submitting.value = false
   }
 }
+
+// Depois da primeira tentativa, o erro some assim que o campo é corrigido.
+watch(form, () => submitted.value && validate())
 
 onMounted(loadPlants)
 </script>
@@ -125,7 +144,7 @@ onMounted(loadPlants)
     </section>
 
     <div v-else class="layout">
-      <form class="card form" novalidate @submit.prevent="analyze">
+      <form ref="formRef" class="card form" novalidate @submit.prevent="analyze">
         <div class="field">
           <label id="plant-label">Planta</label>
           <Select
@@ -200,16 +219,31 @@ onMounted(loadPlants)
       <div class="output" aria-live="polite">
         <section v-if="submitting" class="card loading" aria-busy="true">
           <div class="loading__header">
-            <ProgressSpinner style="width: 22px; height: 22px" stroke-width="6" aria-hidden="true" />
+            <span class="loading__icon" aria-hidden="true">
+              <i class="pi pi-sparkles" />
+            </span>
             <div>
               <strong>Analisando condições…</strong>
-              <p class="muted">Aplicando as regras e consultando a IA. Pode levar alguns segundos.</p>
+              <p class="muted">Costuma levar poucos segundos.</p>
             </div>
           </div>
-          <Skeleton width="90%" height="0.75rem" />
-          <Skeleton width="70%" height="0.75rem" />
-          <Skeleton width="80%" height="0.75rem" />
-          <Skeleton width="55%" height="0.75rem" />
+
+          <ProgressBar mode="indeterminate" class="loading__bar" aria-hidden="true" />
+
+          <ol class="loading__steps">
+            <li>
+              <i class="pi pi-calculator" aria-hidden="true" />
+              As regras do backend identificam o que está fora da faixa ideal.
+            </li>
+            <li>
+              <i class="pi pi-sparkles" aria-hidden="true" />
+              A IA escreve o diagnóstico e as recomendações.
+            </li>
+            <li>
+              <i class="pi pi-verified" aria-hidden="true" />
+              O backend confere cada recomendação antes de exibir.
+            </li>
+          </ol>
         </section>
 
         <Message v-else-if="submitError" severity="error" :closable="false">
@@ -240,7 +274,8 @@ onMounted(loadPlants)
 }
 
 .form {
-  flex: 1 1 320px;
+  flex: 1 1 380px;
+  min-width: 0;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -277,19 +312,71 @@ onMounted(loadPlants)
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .loading__header {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 4px;
+  align-items: center;
+  gap: 12px;
 }
 
 .loading__header p {
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: 13px;
+}
+
+.loading__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--p-primary-50);
+  color: var(--p-primary-600);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.loading__bar {
+  height: 4px;
+}
+
+.loading__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f5f5f4;
+  color: #57534e;
+  font-size: 13px;
+  list-style: none;
+}
+
+.loading__steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.loading__steps i {
+  color: var(--p-primary-500);
+  font-size: 13px;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading__icon {
+    animation: none;
+  }
 }
 
 .submit-error {
