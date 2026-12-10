@@ -16,4 +16,13 @@ enum Luminosity: string
             self::DIRECT => 3,
         };
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::LOW => 'sombra',
+            self::INDIRECT => 'luz indireta',
+            self::DIRECT => 'luz direta',
+        };
+    }
 }
