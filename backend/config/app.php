@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Requisições por minuto que cada IP pode fazer na API (protege contra rajadas).
+    'api_rate_limit' => (int) env('API_RATE_LIMIT', 120),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
