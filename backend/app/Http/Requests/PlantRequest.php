@@ -12,12 +12,27 @@ class PlantRequest extends FormRequest
     public function rules(): array
     {
         return [
+            /** @example Costela-de-adão */
             'name' => ['required', 'string', 'max:100'],
+            /** @example Monstera deliciosa */
             'species' => ['required', 'string', 'max:150'],
+            /** @example 20 */
             'parameters.temperature.min' => ['required', 'numeric', 'between:-20,60'],
+            /**
+             * Deve ser maior que a mínima.
+             *
+             * @example 30
+             */
             'parameters.temperature.max' => ['required', 'numeric', 'between:-20,60', 'gt:parameters.temperature.min'],
+            /** @example 60 */
             'parameters.humidity.min' => ['required', 'numeric', 'between:0,100'],
+            /**
+             * Deve ser maior que a mínima.
+             *
+             * @example 80
+             */
             'parameters.humidity.max' => ['required', 'numeric', 'between:0,100', 'gt:parameters.humidity.min'],
+            /** @example INDIRECT */
             'parameters.luminosity' => ['required', Rule::enum(Luminosity::class)],
         ];
     }
