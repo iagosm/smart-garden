@@ -2,3 +2,6 @@ node_modules
 dist
 .vscode
 *.log
+e2e
+test-results
+playwright-report
